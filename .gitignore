@@ -1,0 +1,11 @@
+# Compiled MQL5 binaries
+*.ex5
+
+# MetaEditor temp/log files
+*.log
+*.bak
+*.tmp
+
+# Tester results
+Tester/
+*.set
