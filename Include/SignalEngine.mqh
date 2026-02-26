@@ -62,11 +62,31 @@ int ScoreMA(const IndicatorValues &v, string &reason)
 }
 
 //+------------------------------------------------------------------+
-//| RSI scoring (mean-reversion)                                      |
-//| +1 if oversold, -1 if overbought                                 |
+//| RSI scoring - two modes                                           |
+//| TREND_FOLLOWING : +1 if RSI > 50, -1 if RSI < 50               |
+//|   Aligns with MA/MACD: strong uptrend → RSI high → BUY          |
+//| MEAN_REVERSION  : +1 if oversold, -1 if overbought              |
+//|   Counter-trend: fights MA/MACD, use when threshold = 1          |
 //+------------------------------------------------------------------+
 int ScoreRSI(const IndicatorValues &v, string &reason)
 {
+    if(InpRSI_Mode == MODE_TREND_FOLLOWING)
+    {
+        if(v.rsiValue > InpRSI_MidLevel)
+        {
+            reason = "RSI bullish (" + DoubleToString(v.rsiValue, 1) + " > " + DoubleToString(InpRSI_MidLevel, 0) + ")";
+            return 1;
+        }
+        if(v.rsiValue < InpRSI_MidLevel)
+        {
+            reason = "RSI bearish (" + DoubleToString(v.rsiValue, 1) + " < " + DoubleToString(InpRSI_MidLevel, 0) + ")";
+            return -1;
+        }
+        reason = "RSI at midpoint (" + DoubleToString(v.rsiValue, 1) + ")";
+        return 0;
+    }
+
+    //--- Mean-reversion mode
     if(v.rsiValue < InpRSI_OversoldLevel)
     {
         reason = "RSI oversold (" + DoubleToString(v.rsiValue, 1) + ")";
@@ -77,7 +97,6 @@ int ScoreRSI(const IndicatorValues &v, string &reason)
         reason = "RSI overbought (" + DoubleToString(v.rsiValue, 1) + ")";
         return -1;
     }
-
     reason = "RSI neutral (" + DoubleToString(v.rsiValue, 1) + ")";
     return 0;
 }
@@ -110,22 +129,41 @@ int ScoreMACD(const IndicatorValues &v, string &reason)
 }
 
 //+------------------------------------------------------------------+
-//| Bollinger Bands scoring                                           |
-//| +1 if price below lower band, -1 if above upper band             |
+//| Bollinger Bands scoring - two modes                               |
+//| TREND_FOLLOWING : +1 if price > BB middle, -1 if price < middle  |
+//|   Aligns with MA/MACD: price above basis = uptrend → BUY         |
+//| MEAN_REVERSION  : +1 if below lower band, -1 if above upper band |
+//|   Counter-trend: fights MA/MACD, use when threshold = 1          |
 //+------------------------------------------------------------------+
 int ScoreBB(const IndicatorValues &v, string &reason)
 {
+    if(InpBB_Mode == MODE_TREND_FOLLOWING)
+    {
+        if(v.closeCurrent > v.bbMiddle)
+        {
+            reason = "Price above BB middle (bullish)";
+            return 1;
+        }
+        if(v.closeCurrent < v.bbMiddle)
+        {
+            reason = "Price below BB middle (bearish)";
+            return -1;
+        }
+        reason = "Price at BB middle";
+        return 0;
+    }
+
+    //--- Mean-reversion mode
     if(v.closeCurrent < v.bbLower)
     {
-        reason = "Price below lower BB";
+        reason = "Price below lower BB (oversold)";
         return 1;
     }
     if(v.closeCurrent > v.bbUpper)
     {
-        reason = "Price above upper BB";
+        reason = "Price above upper BB (overbought)";
         return -1;
     }
-
     reason = "Price within BB";
     return 0;
 }

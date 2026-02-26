@@ -31,6 +31,13 @@ enum ENUM_INDICATOR_TOGGLE
     INDICATOR_DISABLED   // Disabled
 };
 
+//--- RSI / BB scoring mode
+enum ENUM_INDICATOR_MODE
+{
+    MODE_TREND_FOLLOWING,  // Trend-Following (aligns with MA/MACD)
+    MODE_MEAN_REVERSION    // Mean-Reversion  (counter-trend entries)
+};
+
 //--- Log severity
 enum ENUM_LOG_LEVEL
 {

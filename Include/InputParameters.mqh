@@ -26,9 +26,11 @@ input ENUM_APPLIED_PRICE InpMA_AppliedPrice     = PRICE_CLOSE;         // MA: Ap
 //| RSI Settings                                                      |
 //+------------------------------------------------------------------+
 input ENUM_INDICATOR_TOGGLE InpRSI_Enabled     = INDICATOR_ENABLED;    // RSI: Enable signal
+input ENUM_INDICATOR_MODE InpRSI_Mode          = MODE_TREND_FOLLOWING; // RSI: Scoring mode
 input int                InpRSI_Period          = 14;                  // RSI: Period
-input double             InpRSI_OverboughtLevel = 70.0;                // RSI: Overbought level
-input double             InpRSI_OversoldLevel   = 30.0;                // RSI: Oversold level
+input double             InpRSI_OverboughtLevel = 70.0;                // RSI: Overbought level (mean-rev)
+input double             InpRSI_OversoldLevel   = 30.0;                // RSI: Oversold level  (mean-rev)
+input double             InpRSI_MidLevel        = 50.0;                // RSI: Mid level       (trend)
 input ENUM_APPLIED_PRICE InpRSI_AppliedPrice    = PRICE_CLOSE;         // RSI: Applied price
 
 //+------------------------------------------------------------------+
@@ -44,6 +46,7 @@ input ENUM_APPLIED_PRICE InpMACD_AppliedPrice   = PRICE_CLOSE;         // MACD: 
 //| Bollinger Bands Settings                                          |
 //+------------------------------------------------------------------+
 input ENUM_INDICATOR_TOGGLE InpBB_Enabled      = INDICATOR_ENABLED;    // BB: Enable signal
+input ENUM_INDICATOR_MODE InpBB_Mode           = MODE_TREND_FOLLOWING; // BB: Scoring mode
 input int                InpBB_Period           = 20;                  // BB: Period
 input double             InpBB_Deviation        = 2.0;                 // BB: Standard deviation
 input ENUM_APPLIED_PRICE InpBB_AppliedPrice     = PRICE_CLOSE;         // BB: Applied price

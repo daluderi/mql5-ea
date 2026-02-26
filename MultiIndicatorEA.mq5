@@ -170,17 +170,30 @@ void OnTick()
     //--- 6. Evaluate signals
     SignalResult signal = EvaluateSignals(g_values);
 
-    //--- 7. Log signal breakdown
+    //--- 7. Log signal breakdown and update chart comment
     string scoreLog = "Signal: score=" + IntegerToString(signal.totalScore)
                       + " dir=" + EnumToString(signal.direction)
                       + " [";
+    string breakdown = "";
     for(int i = 0; i < signal.numActive; i++)
     {
-        if(i > 0) scoreLog += ", ";
-        scoreLog += signal.scores[i].name + "=" + IntegerToString(signal.scores[i].score);
+        if(i > 0) { scoreLog += ", "; breakdown += "  "; }
+        scoreLog   += signal.scores[i].name + "=" + IntegerToString(signal.scores[i].score);
+        breakdown  += signal.scores[i].name + ":" + signal.scores[i].reason;
     }
     scoreLog += "]";
-    LogDebug(scoreLog);
+    LogInfo(scoreLog);
+
+    //--- Live chart comment (visible at all times on the chart)
+    string dirStr = (signal.direction == SIGNAL_BUY)  ? "▲ BUY"  :
+                    (signal.direction == SIGNAL_SELL) ? "▼ SELL" : "─ NONE";
+    Comment("MultiIndicatorEA v" + EA_VERSION + " | " + _Symbol + " | " + EnumToString(InpTimeframe)
+            + "\nSignal: " + dirStr + "  Score: " + IntegerToString(signal.totalScore)
+            + " / threshold ±" + IntegerToString(InpBuyThreshold)
+            + "\n" + breakdown
+            + "\nPositions: " + IntegerToString(CountOpenPositions()) + "/" + IntegerToString(InpMaxOpenPositions)
+            + "  Balance: " + DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE), 2)
+            + "  Equity: "  + DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY), 2));
 
     //--- 8. No signal
     if(signal.direction == SIGNAL_NONE)
